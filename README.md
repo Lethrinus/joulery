@@ -38,11 +38,10 @@ You need macOS 14 or newer, on Apple silicon or Intel.
 ### With Homebrew
 
 ```bash
-brew tap lethrinus/joulery https://github.com/Lethrinus/joulery
-brew install lethrinus/joulery/joulery
+brew tap lethrinus/joulery https://github.com/Lethrinus/joulery && brew install lethrinus/joulery/joulery
 ```
 
-The first line tells Homebrew where Joulery lives, so run both. Homebrew builds Joulery on your Mac, which takes about a minute, so macOS opens it without a warning.
+Homebrew builds Joulery on your Mac, which takes about a minute, so macOS opens it without a warning.
 Then `joulery` opens it, and `brew services start joulery` also opens it at every login.
 
 ### By hand
