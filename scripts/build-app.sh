@@ -39,15 +39,21 @@ cat > $app/Contents/Info.plist <<P
 <key>LSUIElement</key><true/>
 </dict></plist>
 P
+# The linker leaves the paths of the build folder, and so the builder's user name, in the app.
+strip -Sx $app/Contents/MacOS/Joulery
+if grep -aq -e "$HOME" -e "/Users/$USER" -r $app; then
+  echo "This Mac's folder names are still in $app" >&2
+  exit 1
+fi
 if [[ -n $SIGN_IDENTITY ]]; then
   codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" $app
 else
   codesign --force --sign - $app
 fi
-ditto -c -k --keepParent $app build/Joulery.zip
+ditto -c -k --norsrc --noextattr --keepParent $app build/Joulery.zip
 if [[ -n $NOTARY_PROFILE ]]; then
   xcrun notarytool submit build/Joulery.zip --keychain-profile "$NOTARY_PROFILE" --wait
   xcrun stapler staple $app
-  ditto -c -k --keepParent $app build/Joulery.zip
+  ditto -c -k --norsrc --noextattr --keepParent $app build/Joulery.zip
 fi
 echo "build/Joulery.zip"

@@ -29,6 +29,7 @@ window.
 | `Sources/Joulery/Shelf.swift` | The window |
 | `Sources/Joulery/App.swift` | The menu bar item, the panel, the settings menu |
 | `Tests/JouleryTests/fake-phone.py` | A pretend `usbmuxd` with one paired iPhone behind it |
+| `Formula/joulery.rb` | What `brew install` does |
 
 ## Add a language
 
@@ -50,3 +51,13 @@ from the bottom.
 - `swift test` passes.
 - A change to what people see comes with a picture, in light and dark.
 - Never put a pairing record, a serial number or a phone's name into an issue, a test or a commit.
+
+## Release
+
+1. Raise `version` in `scripts/build-app.sh`, add the version to `CHANGELOG.md`, and push.
+2. Run `scripts/build-app.sh`, then `gh release create vX.Y.Z build/Joulery.zip`.
+3. Put the new address and the checksum of its source archive in `Formula/joulery.rb`, and push:
+
+   ```bash
+   curl -sL https://github.com/Lethrinus/joulery/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256
+   ```
