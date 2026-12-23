@@ -1,14 +1,17 @@
 #!/bin/zsh
-# Builds build/Joulery.app for Apple silicon and Intel.
+# Builds build/Joulery.app: for Apple silicon and Intel with Xcode, for this Mac's own chip with
+# only the Command Line Tools or with NATIVE=1. Arguments go on to `swift build`.
 #
 #   scripts/build-app.sh                    signed for this Mac only
 #   SIGN_IDENTITY="Developer ID Application: …" NOTARY_PROFILE=joulery scripts/build-app.sh
 #                                           signed, checked by Apple, zipped for a release
 set -e
 cd "${0:A:h}/.."
-version=${VERSION:-0.1.0}
-swift build -c release --arch arm64 --arch x86_64
-bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Joulery
+version=0.1.1
+build=(swift build -c release "$@")
+[[ -z $NATIVE && $(xcode-select -p) == *.app/* ]] && build+=(--arch arm64 --arch x86_64)
+$build
+bin=$($build --show-bin-path)/Joulery
 app=build/Joulery.app
 mkdir -p $app/Contents/MacOS $app/Contents/Resources build/icon.iconset
 cp $bin $app/Contents/MacOS/Joulery

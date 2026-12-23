@@ -5,7 +5,8 @@ before you write it.
 
 ## Start
 
-You need Xcode 16 or newer.
+You need Xcode 16 or newer for the tests. The app itself also builds with only the Command Line
+Tools (`xcode-select --install`).
 
 ```bash
 swift test               # the tests; no phone needed

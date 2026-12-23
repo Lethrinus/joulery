@@ -13,6 +13,8 @@ import UserNotifications
     @Published var alerts = UserDefaults.standard.bool(forKey: "alerts") { didSet { UserDefaults.standard.set(alerts, forKey: "alerts") } }
     @Published private var chosen = UserDefaults.standard.string(forKey: "chosen") { didSet { UserDefaults.standard.set(chosen, forKey: "chosen") } }
     @Published var now = Date()
+    /// The device under the pointer. Not `@State`, which only builds with the full Xcode.
+    @Published var hovered: String?
     var isShot = false
     private var isReading = false
     private var warned: [String: Int] = [:]

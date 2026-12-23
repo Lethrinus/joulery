@@ -124,7 +124,10 @@ final class Host<Content: View>: NSHostingView<Content> {
             row.state = isOn ? .on : .off
         }
         add(String(localized: "Tell me when a battery is low"), #selector(toggleAlerts), model.alerts)
-        add(String(localized: "Start at login"), #selector(toggleLogin), SMAppService.mainApp.status == .enabled)
+        // A Homebrew copy moves with every version, which a login item does not survive; there it is `brew services`.
+        if !Bundle.main.bundleURL.resolvingSymlinksInPath().path.contains("/Cellar/") {
+            add(String(localized: "Start at login"), #selector(toggleLogin), SMAppService.mainApp.status == .enabled)
+        }
         add(String(localized: "Refresh now"), #selector(refreshNow))
         menu.addItem(.separator())
         add(String(localized: "Quit Joulery"), #selector(quit))

@@ -4,8 +4,9 @@ struct DeviceView: View {
     let device: Device
     let isShown: Bool
     let now: Date
+    let isOver: Bool
+    let hover: (Bool) -> Void
     let choose: () -> Void
-    @State private var isOver = false
 
     var body: some View {
         Button(action: choose) {
@@ -28,7 +29,7 @@ struct DeviceView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { isOver = $0 }
+        .onHover(perform: hover)
         .help(String(localized: "\(device.name): show in the menu bar"))
         .accessibilityLabel("\(device.name), \(percent(device.level)), \(note)")
         .accessibilityAddTraits(isShown ? .isSelected : [])
@@ -87,7 +88,8 @@ struct Shelf: View {
                             let at = model.hasPhone ? place : place - 1
                             if at < 0 { PhoneInvite(trouble: model.phoneTrouble) } else {
                                 let device = model.devices[at]
-                                DeviceView(device: device, isShown: device.id == model.shown?.id, now: model.now) { model.choose(device) }
+                                DeviceView(device: device, isShown: device.id == model.shown?.id, now: model.now, isOver: model.hovered == device.id,
+                                           hover: { model.hovered = $0 ? device.id : nil }) { model.choose(device) }
                             }
                         }
                     }

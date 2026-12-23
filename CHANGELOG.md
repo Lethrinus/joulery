@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-23)
+
+- `brew install lethrinus/tap/joulery`.
+- Builds without the full Xcode, and with Xcode 16.
+
 ## 0.1.0 (2026-12-23)
 
 The first release.

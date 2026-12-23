@@ -35,13 +35,24 @@ Joulery is free, open source, and small: Swift, with no dependencies.
 
 You need macOS 14 or newer, on Apple silicon or Intel.
 
+### With Homebrew
+
+```bash
+brew install lethrinus/tap/joulery
+```
+
+Homebrew builds Joulery on your Mac, which takes about a minute, so macOS opens it without a warning.
+Then `joulery` opens it, and `brew services start joulery` also opens it at every login.
+
+### By hand
+
 1. Download `Joulery.zip` from the [latest release](https://github.com/Lethrinus/joulery/releases/latest) and unzip it.
 2. Move **Joulery** to your Applications folder and open it.
 3. macOS stops it the first time, because the app is not notarized by Apple yet. Open
    **System Settings → Privacy & Security**, scroll to **Security**, and press **Open Anyway**.
    Apple describes this step [here](https://support.apple.com/en-us/102445).
 
-If you would rather not do that, [build it yourself](#build-it-yourself): it takes one command.
+If you would rather not do that, use Homebrew or [build it yourself](#build-it-yourself).
 
 ## Add your iPhone
 
@@ -49,7 +60,7 @@ If you would rather not do that, [build it yourself](#build-it-yourself): it tak
 2. In Joulery, press **Show over Wi-Fi**.
 3. Unplug it. The phone keeps showing while it and the Mac are on the same network.
 
-Click a device to put it in the menu bar. The gear holds the rest: alerts, and starting at login.
+Click a device to put it in the menu bar. The gear holds the rest, such as alerts.
 
 ## Questions
 
@@ -74,7 +85,7 @@ else. The key stays in memory for one reading and never leaves the Mac. The code
 
 ## Build it yourself
 
-With Xcode installed:
+With Xcode or its Command Line Tools (`xcode-select --install`):
 
 ```bash
 git clone https://github.com/Lethrinus/joulery.git
