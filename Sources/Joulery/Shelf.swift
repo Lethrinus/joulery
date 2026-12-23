@@ -30,7 +30,7 @@ struct DeviceView: View {
         }
         .buttonStyle(.plain)
         .onHover(perform: hover)
-        .help(String(localized: "\(device.name): show in the menu bar"))
+        .help(device.asleep?.isEmpty == false ? String(localized: "Dimmed: the last value before the case closed") : String(localized: "\(device.name): show in the menu bar"))
         .accessibilityLabel("\(device.name), \(percent(device.level)), \(note)")
         .accessibilityAddTraits(isShown ? .isSelected : [])
     }
@@ -39,7 +39,8 @@ struct DeviceView: View {
         if device.isOld(now) { return String(localized: "\(span(Int(now.timeIntervalSince(device.readAt) / 60))) ago") }
         if device.level == 100 && device.kind != .buds { return String(localized: "full") }
         if let minutes = device.minutes { return device.isCharging ? String(localized: "full in \(span(minutes))") : String(localized: "\(span(minutes)) left") }
-        if let left = device.left, let right = device.right { return String(localized: "left \(left), right \(right)") }
+        let parts = [device.left.map { String(localized: "left \($0)") }, device.right.map { String(localized: "right \($0)") }, device.box.map { String(localized: "case \($0)") }].compactMap { $0 }
+        if !parts.isEmpty { return parts.joined(separator: ", ") }
         if device.isCharging { return String(localized: "charging") }
         switch device.link {
         case .cable: return String(localized: "on the cable")

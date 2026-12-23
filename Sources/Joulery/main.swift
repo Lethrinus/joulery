@@ -6,7 +6,12 @@ if args.contains("--shot") {
     try MainActor.assumeIsolated { try shoot(args) }
 } else if args.contains("--list") {
     // For bug reports: every device as one line, without names or serial numbers.
-    for device in [Local.mac()].compactMap({ $0 }) + Local.bluetooth() { print(device.kind, device.link, percent(device.level)) }
+    for device in [Local.mac()].compactMap({ $0 }) + Local.bluetooth() {
+        let parts = [Device.Part.left, .right, .box].compactMap { part in
+            device.level(of: part).map { "\(part) \($0)" + (device.charging?.contains(part) == true ? " charging" : "") + (device.asleep?.contains(part) == true ? " asleep" : "") }
+        }
+        print(device.kind, device.link, percent(device.level), device.isCharging ? "charging" : "not charging", parts.joined(separator: ", "))
+    }
     do {
         let reader = PhoneReader()
         let phones = try reader.attached(everyLink: true)

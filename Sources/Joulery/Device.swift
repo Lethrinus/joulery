@@ -2,6 +2,7 @@ import Foundation
 
 struct Device: Identifiable, Codable, Equatable {
     enum Kind: String, Codable { case mac, phone, tablet, buds, headphones, keyboard, mouse, trackpad, other }
+    enum Part: String, Codable { case left = "Left", right = "Right", box = "Case" }
     enum Link: String, Codable { case builtIn, bluetooth, cable, wifi }
 
     var id: String
@@ -11,6 +12,10 @@ struct Device: Identifiable, Codable, Equatable {
     var left: Int?
     var right: Int?
     var box: Int?
+    /// Of earbuds: the parts that charge now, and those macOS last heard of a while ago, as it
+    /// does once they lie in a closed case.
+    var charging: Set<Part>?
+    var asleep: Set<Part>?
     var isCharging = false
     var minutes: Int?
     var link: Link
@@ -20,6 +25,19 @@ struct Device: Identifiable, Codable, Equatable {
     var shortName: String {
         let known = ["MacBook Pro", "MacBook Air", "AirPods Pro", "AirPods Max", "AirPods", "Magic Keyboard", "Magic Mouse", "Magic Trackpad", "MacBook"]
         return known.first { name.localizedCaseInsensitiveContains($0) } ?? name
+    }
+
+    func level(of part: Part) -> Int? {
+        switch part {
+        case .left: left
+        case .right: right
+        case .box: box
+        }
+    }
+
+    /// One part as a device of its own, to draw it.
+    func only(_ part: Part) -> Device {
+        Device(id: id, name: name, kind: kind, level: level(of: part) ?? 0, isCharging: charging?.contains(part) ?? false, link: link)
     }
 
     var isLow: Bool { !isCharging && level <= 20 }

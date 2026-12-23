@@ -15,7 +15,7 @@ each drawn as itself and filled as far as it is charged.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/joulery-dark.png">
-  <img src="docs/joulery-light.png" width="420" alt="Joulery's window: an iPhone at 64% and charging, an iPad at 91%, a MacBook Pro at 78% and AirPods Pro at 16%, marked as low">
+  <img src="docs/joulery-light.png" width="480" alt="Joulery's window: an iPhone at 64% and charging, an iPad at 91%, a MacBook Pro at 78%, and AirPods Pro with the left one charging at 58%, the right one low at 16% and the case at 71%">
 </picture>
 
 </div>
@@ -24,7 +24,7 @@ each drawn as itself and filled as far as it is charged.
 
 - Shows any device you pick in the menu bar, with its percentage.
 - Reads your iPhone and iPad over the cable, and over Wi-Fi once you allow it.
-- Shows the left and right AirPod separately.
+- Shows the left AirPod, the right one and their case, each with its own charge.
 - Tells you at 20% and at 10% that a device needs a charge, if you want it to.
 - Keeps its window on top of everything when you pin it.
 - Collects nothing: no account, no server, no analytics.

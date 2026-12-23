@@ -2,5 +2,5 @@
   {"id": "1", "name": "iPhone", "kind": "phone", "level": 64, "isCharging": true, "link": "cable", "readAt": NOW},
   {"id": "2", "name": "iPad", "kind": "tablet", "level": 91, "isCharging": false, "link": "wifi", "readAt": NOW},
   {"id": "3", "name": "MacBook Pro", "kind": "mac", "level": 78, "isCharging": false, "minutes": 312, "link": "builtIn", "readAt": NOW},
-  {"id": "4", "name": "AirPods Pro", "kind": "buds", "level": 16, "left": 16, "right": 18, "isCharging": false, "link": "bluetooth", "readAt": NOW}
+  {"id": "4", "name": "AirPods Pro", "kind": "buds", "level": 16, "left": 58, "right": 16, "box": 71, "charging": ["Left"], "asleep": [], "isCharging": false, "link": "bluetooth", "readAt": NOW}
 ]

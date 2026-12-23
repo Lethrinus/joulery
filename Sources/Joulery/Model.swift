@@ -74,7 +74,7 @@ import UserNotifications
     private func take(_ mac: Device?, _ accessories: [Device]?, _ phones: [Device], _ trouble: String?, _ wireless: PhoneReader.Attached?) {
         isReading = false
         now = Date()
-        if let accessories { bluetooth = accessories; bluetoothAt = now }
+        if let accessories { bluetooth = accessories.map(withCase); bluetoothAt = now }
         // A phone out of reach keeps its last value for a day, marked with its age.
         let gone = devices.filter { old in (old.kind == .phone || old.kind == .tablet) && !phones.contains { $0.id == old.id } && now.timeIntervalSince(old.readAt) < 24 * 3600 }
         let allPhones = (phones + gone).sorted { $0.name < $1.name }
@@ -84,6 +84,24 @@ import UserNotifications
         if !phones.contains(where: { $0.link == .cable }) { wirelessNote = nil }
         if let data = try? JSONEncoder().encode(allPhones) { UserDefaults.standard.set(data, forKey: "phones") }
         warn()
+    }
+
+    private struct Reading: Codable { let level: Int; let at: Date }
+
+    /// macOS forgets a charging case soon after its lid closes, so its last level stays for a day.
+    private func withCase(_ device: Device) -> Device {
+        guard device.kind == .buds else { return device }
+        let key = "case \(device.id)"
+        if let level = device.box {
+            UserDefaults.standard.set(try? JSONEncoder().encode(Reading(level: level, at: now)), forKey: key)
+            return device
+        }
+        guard let last = UserDefaults.standard.data(forKey: key).flatMap({ try? JSONDecoder().decode(Reading.self, from: $0) }),
+              now.timeIntervalSince(last.at) < 24 * 3600 else { return device }
+        var device = device
+        device.box = last.level
+        device.asleep = (device.asleep ?? []).union([.box])
+        return device
     }
 
     func goWireless() {

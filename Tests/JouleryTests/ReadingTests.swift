@@ -61,6 +61,30 @@ final class ReadingTests: XCTestCase {
         XCTAssertThrowsError(try reader.turnOnWifi(reader.attached()[0]))
     }
 
+    /// One earbud in the ear, the other in its charging case.
+    func testKnowsWhichPartOfTheAirPodsCharges() {
+        let buds = Device(id: "A", name: "Ada's AirPods Pro", kind: .buds, level: 9, left: 66, right: 9, link: .bluetooth)
+        func source(_ part: String, _ level: Int, _ isCharging: Bool) -> [String: Any] {
+            ["Name": "Ada's AirPods Pro" + (part == "Case" ? " Case" : ""), "Group Identifier": "G", "Part Identifier": part, "Current Capacity": level, "Is Charging": isCharging]
+        }
+        let open = buds.with([source("Case", 44, true), source("Left", 5, true), source("Right", 9, false)])
+        XCTAssertEqual(open.charging, [.left, .box])
+        XCTAssertEqual(open.box, 44)
+        XCTAssertEqual(open.level, 9, "the one in the ear counts, not the emptier one that charges")
+        XCTAssertTrue(open.isLow)
+        XCTAssertEqual(open.asleep, [])
+
+        let closed = buds.with([source("Right", 8, false)])
+        XCTAssertEqual(closed.asleep, [.left])
+        XCTAssertEqual(closed.right, 8)
+        XCTAssertEqual(closed.left, 66)
+
+        let both = buds.with([source("Left", 5, true), source("Right", 9, true)])
+        XCTAssertTrue(both.isCharging)
+        XCTAssertFalse(both.isLow)
+        XCTAssertEqual(buds.with([]), buds, "nothing known, nothing changed")
+    }
+
     func testReadsBluetoothInBothPercentStyles() {
         let json = #"{"SPBluetoothDataType":[{"device_connected":[{"Ada's AirPods Pro":{"device_address":"A","device_batteryLevelLeft":"%16","device_batteryLevelRight":"%18","device_minorType":"Headphones"}},{"Magic Mouse":{"device_address":"B","device_batteryLevelMain":"81%","device_minorType":"Mouse"}},{"Speaker":{"device_address":"C"}}],"device_not_connected":[{"Old":{"device_batteryLevelMain":"5%"}}]}]}"#
         let found = Local.parse(Data(json.utf8))

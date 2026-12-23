@@ -79,9 +79,15 @@ struct Figure: View {
                 UnevenRoundedRectangle(topLeadingRadius: 1, bottomLeadingRadius: 5, bottomTrailingRadius: 5, topTrailingRadius: 1).fill(line).frame(width: 112, height: 5)
             }
         case .buds:
-            HStack(spacing: 7) {
-                bud(device.left, isLeft: true)
-                bud(device.right, isLeft: false)
+            HStack(alignment: .bottom, spacing: 7) {
+                part(.left, Bud(isLeft: true), 28, 58)
+                part(.right, Bud(isLeft: false), 28, 58)
+                if device.box != nil {
+                    part(.box, RoundedRectangle(cornerRadius: 15, style: .continuous), 56, 44)
+                        // Where the lid opens.
+                        .overlay(alignment: .bottom) { line.frame(width: 56, height: 1.75).padding(.bottom, 28).opacity(isAsleep(.box) ? 0.45 : 1) }
+                        .padding(.leading, 3)
+                }
             }
         case .headphones: symbol("headphones", 54)
         case .keyboard: screen(92, 30, radius: 6, inner: 3)
@@ -98,12 +104,18 @@ struct Figure: View {
             .frame(width: width, height: height)
     }
 
-    private func bud(_ level: Int?, isLeft: Bool) -> some View {
-        let one = Device(id: "", name: "", kind: .buds, level: level ?? 0, isCharging: device.isCharging, link: .bluetooth)
-        return Tank(shape: Bud(isLeft: isLeft), level: level ?? 0, color: .of(one), isCharging: false)
-            .padding(3)
-            .overlay(Bud(isLeft: isLeft).stroke(line, lineWidth: 1.75))
-            .frame(width: 28, height: 58).opacity(level == nil ? 0.35 : 1)
+    private func isAsleep(_ part: Device.Part) -> Bool { device.level(of: part) == nil || device.asleep?.contains(part) == true }
+
+    private func part(_ part: Device.Part, _ shape: some Shape, _ width: Double, _ height: Double) -> some View {
+        let one = device.only(part)
+        return VStack(spacing: 4) {
+            if one.isCharging { Image(systemName: "bolt.fill").font(.system(size: 10)).foregroundStyle(Color.charge) }
+            Tank(shape: shape, level: one.level, color: .of(one), isCharging: one.isCharging)
+                .padding(3)
+                .overlay(shape.stroke(line, lineWidth: 1.75))
+                .frame(width: width, height: height)
+        }
+        .opacity(isAsleep(part) ? 0.45 : 1)
     }
 
     private func symbol(_ name: String, _ size: Double) -> some View {

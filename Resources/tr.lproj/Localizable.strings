@@ -12,7 +12,10 @@
 "full" = "dolu";
 "full in %@" = "%@ sonra dolar";
 "%@ left" = "%@ yeter";
-"left %lld, right %lld" = "sol %lld, sağ %lld";
+"left %lld" = "sol %lld";
+"right %lld" = "sağ %lld";
+"case %lld" = "kutu %lld";
+"Dimmed: the last value before the case closed" = "Soluk olan: kutu kapanmadan önceki son değer";
 "charging" = "şarj oluyor";
 "on the cable" = "kabloyla bağlı";
 "on battery" = "pilde";

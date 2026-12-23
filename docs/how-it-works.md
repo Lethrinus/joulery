@@ -5,11 +5,22 @@ Joulery has three sources. It asks each of them on this Mac, and nothing goes ov
 | Devices | Source | Asked |
 | --- | --- | --- |
 | This Mac | IOKit's power sources | every minute |
-| AirPods and other Bluetooth devices | `system_profiler SPBluetoothDataType` | about every two minutes |
+| AirPods and other Bluetooth devices | `system_profiler SPBluetoothDataType`, and the accessories among IOKit's power sources | about every two minutes |
 | iPhone and iPad | `usbmuxd` and the phone's `lockdownd` | every minute, and when a cable goes in or out |
 
 Opening the window asks all three at once. The Bluetooth list comes from System Information, so
 Joulery needs no Bluetooth permission.
+
+## Reading AirPods
+
+System Information gives the level of each AirPod and of the case, but not what is charging. The
+power sources do: `pmset -g accps` prints the same list. Joulery reads it with
+`IOPSCopyPowerSourcesByType`, which macOS exports but does not document; without it, the levels
+still show.
+
+That list holds only the parts that are awake. An AirPod in a closed case is not, and soon macOS
+forgets the case too. Joulery then shows their last value, dimmed. The large number is the lowest
+AirPod in an ear, so one that is charging in the case does not raise a warning.
 
 ## Reading an iPhone
 
@@ -41,8 +52,8 @@ then reads it back to see that the phone kept it. To undo it, untick the box in 
 
 ## What it keeps
 
-In its own preferences: your choices, the window's place, and the last reading of each phone, for a
-day. Low-battery alerts are off until you turn them on.
+In its own preferences: your choices, the window's place, and the last reading of each phone and
+charging case, for a day. Low-battery alerts are off until you turn them on.
 
 ## Limits
 
