@@ -2,7 +2,7 @@
 
 ## 0.1.1 (2026-12-23)
 
-- `brew install lethrinus/joulery/joulery`.
+- Installs with Homebrew.
 - Builds without the full Xcode, and with Xcode 16.
 
 ## 0.1.0 (2026-12-23)
