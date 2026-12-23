@@ -1,8 +1,8 @@
 class Joulery < Formula
   desc "Shows your iPhone's battery in the Mac menu bar, next to AirPods and accessories"
   homepage "https://github.com/Lethrinus/joulery"
-  url "https://github.com/Lethrinus/joulery/archive/refs/tags/v0.1.1.tar.gz"
-  sha256 "ecc1a099980e5a0a054630a1a06f6368e63ddc796109da03d97567a301c1d88d"
+  url "https://github.com/Lethrinus/joulery/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "fff8c041a936c3f3368b4a20a4e28592e49c6eae0a0960be489a526806aa821f"
   license "MIT"
 
   depends_on macos: :sonoma
