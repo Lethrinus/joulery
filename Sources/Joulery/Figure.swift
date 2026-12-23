@@ -26,7 +26,8 @@ struct Liquid: Shape {
         var path = Path()
         path.move(to: CGPoint(x: box.minX, y: box.maxY))
         for x in stride(from: 0, through: box.width, by: 1.5) {
-            path.addLine(to: CGPoint(x: box.minX + x, y: top + sin(x / max(box.width, 1) * 2 * .pi + phase) * swell))
+            let turn = Double(x / max(box.width, 1)) * 2 * Double.pi
+            path.addLine(to: CGPoint(x: box.minX + x, y: top + CGFloat(sin(turn + phase) * swell)))
         }
         path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
         path.closeSubpath()
