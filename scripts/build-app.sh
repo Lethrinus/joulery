@@ -1,0 +1,50 @@
+#!/bin/zsh
+# Builds build/Joulery.app for Apple silicon and Intel.
+#
+#   scripts/build-app.sh                    signed for this Mac only
+#   SIGN_IDENTITY="Developer ID Application: …" NOTARY_PROFILE=joulery scripts/build-app.sh
+#                                           signed, checked by Apple, zipped for a release
+set -e
+cd "${0:A:h}/.."
+version=${VERSION:-0.1.0}
+swift build -c release --arch arm64 --arch x86_64
+bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Joulery
+app=build/Joulery.app
+mkdir -p $app/Contents/MacOS $app/Contents/Resources build/icon.iconset
+cp $bin $app/Contents/MacOS/Joulery
+cp -R Resources/*.lproj $app/Contents/Resources/
+$bin --icon build/icon.png
+for size in 16 32 128 256 512; do
+  sips -z $size $size build/icon.png --out build/icon.iconset/icon_${size}x${size}.png >/dev/null
+  sips -z $((size * 2)) $((size * 2)) build/icon.png --out build/icon.iconset/icon_${size}x${size}@2x.png >/dev/null
+done
+iconutil -c icns build/icon.iconset -o $app/Contents/Resources/Joulery.icns
+cat > $app/Contents/Info.plist <<P
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>io.github.lethrinus.joulery</string>
+<key>CFBundleName</key><string>Joulery</string>
+<key>CFBundleExecutable</key><string>Joulery</string>
+<key>CFBundleIconFile</key><string>Joulery</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$version</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>tr</string></array>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+</dict></plist>
+P
+if [[ -n $SIGN_IDENTITY ]]; then
+  codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" $app
+else
+  codesign --force --sign - $app
+fi
+ditto -c -k --keepParent $app build/Joulery.zip
+if [[ -n $NOTARY_PROFILE ]]; then
+  xcrun notarytool submit build/Joulery.zip --keychain-profile "$NOTARY_PROFILE" --wait
+  xcrun stapler staple $app
+  ditto -c -k --keepParent $app build/Joulery.zip
+fi
+echo "build/Joulery.zip"
